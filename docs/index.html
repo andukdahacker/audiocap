@@ -182,8 +182,10 @@
         <div class="step"><p>Download the <strong>.dmg</strong> above, open it, and drag <strong>AudioCap</strong> into <strong>Applications</strong>.</p></div>
         <div class="step">
           <div>
-            <p><strong>Right-click</strong> AudioCap in Applications → <strong>Open</strong> → <strong>Open</strong> again.</p>
-            <p class="sub">This one-time step is needed because the app isn't notarized by Apple. Double-clicking the first time will refuse — right-click → Open is the override.</p>
+            <p>Open it, and get past Gatekeeper once (it's not notarized by Apple, so macOS asks first):</p>
+            <p class="sub"><strong>macOS&nbsp;15 (Sequoia) &amp; macOS&nbsp;26:</strong> double-click it, click <strong>Done</strong> on the warning, then go to <strong>System&nbsp;Settings → Privacy&nbsp;&amp;&nbsp;Security</strong>, scroll to <strong>Security</strong>, and click <strong>Open Anyway</strong> next to "AudioCap" → authenticate → <strong>Open Anyway</strong>.</p>
+            <p class="sub"><strong>macOS&nbsp;14:</strong> <strong>right-click</strong> AudioCap → <strong>Open</strong> → <strong>Open</strong>.</p>
+            <p class="sub"><strong>Either version, one-shot:</strong> run <code>xattr -dr com.apple.quarantine /Applications/AudioCap.app</code> in Terminal, then just open it.</p>
           </div>
         </div>
         <div class="step">
@@ -194,11 +196,10 @@
         </div>
       </div>
       <div class="note">
-        <strong>Why the right-click step?</strong> AudioCap is signed for local use but not
+        <strong>Why the extra step?</strong> AudioCap is signed for local use but not
         notarized through Apple's paid program, so macOS Gatekeeper flags it on first
-        launch. It's the same app either way — right-click → Open just tells macOS you
-        trust it. If Gatekeeper is stubborn, run once in Terminal:
-        <br><code>xattr -dr com.apple.quarantine /Applications/AudioCap.app</code>
+        launch. It's the same app either way — approving it once tells macOS you trust it.
+        Nothing here changes on later launches.
       </div>
     </section>
 

@@ -160,15 +160,19 @@ automatically if missing).
 `package_app.sh` gives you `dist/AudioCap.dmg`. Send that (AirDrop, upload, etc.).
 
 Because the app is **ad-hoc signed, not notarized by Apple**, your friend has to
-get past Gatekeeper once on first launch:
+get past Gatekeeper once on first launch. **The steps differ by macOS version** —
+Apple removed the old right-click → Open bypass in macOS 15:
 
 1. Open the `.dmg`, drag **AudioCap** to **Applications**.
-2. **Right-click** AudioCap → **Open** → **Open** again in the dialog.
-   (Double-clicking the first time will refuse with "Apple can't check it for
-   malware." Right-click → Open is the one-time override; after that it opens
-   normally.)
-   - If macOS is fully blocking it, they can run once:
-     `xattr -dr com.apple.quarantine /Applications/AudioCap.app`
+2. Clear Gatekeeper (pick one):
+   - **macOS 15 (Sequoia) / macOS 26:** double-click AudioCap, click **Done** on
+     the "could not verify" dialog, then open **System Settings → Privacy &
+     Security**, scroll to the **Security** section, and click **Open Anyway**
+     next to AudioCap → authenticate → **Open Anyway**. (Right-click → Open does
+     **not** work on these versions.)
+   - **macOS 14:** **right-click** AudioCap → **Open** → **Open** again.
+   - **Either version, surefire one-liner:** run once in Terminal, then open the
+     app normally: `xattr -dr com.apple.quarantine /Applications/AudioCap.app`
 3. On the first **Record**, macOS asks for **system audio recording** permission
    — approve it. If they miss the prompt, the app's "Open Privacy Settings"
    button takes them straight there.
