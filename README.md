@@ -1,225 +1,130 @@
-# audiocap
+# AudioCap
 
-Record the audio your Mac is currently playing, straight to a file — no
-BlackHole, no Multi-Output Device, no virtual audio driver. It uses the native
-**Core Audio process-tap** API (macOS 14.2+), which captures system output
-without disturbing playback and can capture a single app.
+**Record the audio your Mac is playing — straight to a file.** Music, a video
+call, a YouTube tab, a game — if your Mac is playing it, AudioCap can save it. No
+BlackHole, no virtual audio driver, nothing running in the background. Your audio
+keeps playing normally while it records.
 
-Comes in two forms, sharing one capture engine (`AudioCapKit`):
+### [⬇︎ Download for macOS](https://github.com/andukdahacker/audiocap/releases/latest/download/AudioCap.dmg) &nbsp;·&nbsp; [Website](https://andukdahacker.github.io/audiocap/)
 
-- **`audiocap`** — the command-line tool.
-- **AudioCap.app** — a single-window SwiftUI app you can hand to someone who
-  doesn't live in a terminal. See **[GUI app](#gui-app)** and
-  **[Sending it to a friend](#sending-it-to-a-friend)**.
+Requires **macOS 14.2 or later** · Apple Silicon & Intel · Free
 
-## Requirements
+---
 
-- **macOS 14.2 or later** (process taps land in 14.2). This machine was built
-  and tested on macOS 26.
-- Xcode command-line toolchain (`swift`, `codesign`).
-- **Build-time only:** `libmp3lame` + `libmpg123`, for the optional MP3 encoder.
-  They are **statically linked** into the binary, so the shipped `audiocap` has
-  no runtime dylib dependency.
+## Opening the app the first time
 
-  ```sh
-  brew install lame mpg123
-  ```
+AudioCap is free and open-source, but it isn't signed through Apple's paid
+notarization program — so the **first time** you open it, macOS shows a warning
+like *"Apple could not verify AudioCap is free of malware."* That's expected.
+Here's how to get past it (you only do this once):
 
-  If you never need `--format mp3` you can drop these — but the current
-  `Package.swift` links them unconditionally, so install them (they're small).
+### 1. Install it
+Open the downloaded **AudioCap.dmg**, then drag **AudioCap** onto the
+**Applications** folder.
 
-## Build & sign
+### 2. Allow it to open
+
+**On macOS 15 (Sequoia) and macOS 26:**
+1. Double-click **AudioCap**. You'll see the "could not verify" warning — click **Done**.
+2. Open  **System Settings → Privacy & Security**.
+3. Scroll down to the **Security** section. You'll see *"AudioCap was blocked to
+   protect your Mac."* Click **Open Anyway**.
+4. Confirm with Touch ID or your password, then click **Open Anyway** once more.
+
+**On macOS 14:**
+- **Right-click** (or Control-click) **AudioCap** → **Open** → **Open** again.
+
+**Any version — the one-line shortcut:** open the Terminal app and run this, then
+open AudioCap normally:
+```sh
+xattr -dr com.apple.quarantine /Applications/AudioCap.app
+```
+
+After this one-time approval, AudioCap opens like any other app from then on.
+
+---
+
+## Using the app
+
+<img src="docs/screenshot.png" width="420" alt="AudioCap window">
+
+1. **Source** — choose **All system audio**, or pick a specific app from the list.
+   Hit the ↻ refresh button to rescan which apps are currently making sound.
+2. **Format** — **WAV** (default), **CAF**, **M4A** (AAC), or **MP3**. For MP3 you
+   can pick the bitrate.
+3. **Save to** — click **Choose…** to set where the recording goes.
+4. **Record** — press it, and you'll see a live level meter and a timer so you know
+   it's actually capturing. Press **Stop** to finish and save the file.
+
+### The permission prompt
+
+The very first time you hit **Record**, macOS asks for permission to record system
+audio — click **Allow**. If you miss it or tap the wrong thing, the app shows an
+**Open Privacy Settings** button that takes you straight to the right place
+(*Privacy & Security → Screen & System Audio Recording*), where you can switch
+AudioCap on.
+
+---
+
+## Command line (optional)
+
+Prefer the terminal, or want to script recordings? There's a companion CLI,
+`audiocap`, with the same engine. (Build it from source — see below — or grab it
+from the repo.)
 
 ```sh
-./build.sh
-```
-
-This builds a release binary and **ad-hoc code-signs it** with a stable
-identifier (`com.local.audiocap`). Signing matters: macOS's privacy system (TCC)
-keys the system-audio-recording permission to the binary's code signature.
-
-The signed binary lands at:
-
-```
-.build/release/audiocap
-```
-
-> **Why not just `swift run`?** A bare `swift run` rebuilds and re-signs on the
-> fly, so the TCC grant doesn't stick reliably, and the permission prompt may not
-> even appear. **Build once with `./build.sh`, then run the signed binary from
-> `.build/release/audiocap`.** That's the invocation that gets — and keeps — the
-> permission grant.
-
-If Homebrew lives somewhere non-standard (e.g. Intel `/usr/local`), override:
-
-```sh
-LAME_PREFIX="$(brew --prefix lame)" MPG123_PREFIX="$(brew --prefix mpg123)" ./build.sh
-```
-
-## Permissions
-
-On first capture, macOS prompts for **system audio recording** permission (the
-`NSAudioCaptureUsageDescription` string is embedded in the binary). If it's
-denied or missing, `audiocap` prints exactly what to do instead of a raw error:
-
-> System Settings ▸ Privacy & Security ▸ **Screen & System Audio Recording** →
-> enable `audiocap` (or your terminal), then relaunch.
-
-Open that pane directly:
-
-```sh
-open "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture"
-```
-
-After granting, quit and relaunch `audiocap` so the new grant takes effect.
-
-## Usage
-
-```sh
-# Whole-system output → WAV (48 kHz, stereo, 16-bit)
+# Record all system audio to a WAV file (48 kHz, stereo)
 audiocap --output recording.wav
 
-# Stop after 60 seconds
+# Stop automatically after 60 seconds
 audiocap --output out.wav --duration 60
 
-# Capture only one app (display name or bundle id)
+# Record only one app (by display name or bundle id)
 audiocap --output out.wav --app "Google Chrome"
-audiocap --output out.wav --app org.mozilla.firefox
 
-# What's currently producing audio (with PIDs)?
+# List apps currently producing audio
 audiocap --list-apps
-```
 
-- **No `--app`** → captures all system output (the default output device's
-  aggregate stream).
-- **`--app <name>`** → captures only that process. Matches on display name or
-  bundle id. If the match is ambiguous (spans more than one distinct app), it
-  lists the candidates and exits rather than guessing.
-- **`--duration <seconds>`** → stops automatically. Omit to record until Ctrl-C.
-- **Ctrl-C** finalizes the file properly (stops the IOProc, flushes/closes the
-  file, tears down the tap and aggregate device). Interrupted recordings are
-  fully playable.
-- A live **elapsed time + input level meter** prints to stderr while recording,
-  so you can see it's capturing real audio and not silence.
-
-### Output formats
-
-Default is WAV. Override with `--format` (or just use the file extension):
-
-| `--format` | Container | Codec            | Notes                       |
-|------------|-----------|------------------|-----------------------------|
-| `wav`      | WAV       | 16-bit PCM       | default                     |
-| `caf`      | CAF       | 16-bit PCM       |                             |
-| `m4a`      | MPEG-4    | AAC 128 kbps     |                             |
-| `mp3`      | MP3       | LAME, 192 kbps   | `--mp3-bitrate` to change   |
-
-All formats are 48 kHz stereo. The tap's native stream format is read from
-`kAudioTapPropertyFormat` and converted with `AVAudioConverter` — nothing is
-written raw-and-hoped. No `ffmpeg`, no external runtime dependencies.
-
-```sh
+# MP3 at a specific bitrate
 audiocap --output out.mp3 --format mp3 --mp3-bitrate 256
 ```
 
-> **Note on MP3:** macOS has no built-in MP3 *encoder* (only a decoder), so MP3
-> support is provided by statically linking **LAME**. That's the one dependency
-> beyond `swift-argument-parser`; everything else (WAV/CAF/AAC) is pure native
-> AVFoundation / Core Audio.
+- Without `--app`, it captures everything. With `--app`, only that app — if the
+  name is ambiguous it lists the matches and stops rather than guessing.
+- Without `--duration`, it records until you press **Ctrl-C** — which cleanly
+  finalizes the file (interrupted recordings are still fully playable).
+- Formats: `wav` (default), `caf`, `m4a` (AAC), `mp3`. All 48 kHz stereo.
 
-## GUI app
+---
 
-A single-window macOS app wrapping the same engine: pick a **source** (all
-system audio, or a specific app — hit the refresh button to rescan what's
-producing audio), choose **format** (and MP3 bitrate), pick where to **save**,
-and hit **Record**. A live level meter + timer show it's capturing. If system
-audio permission is missing, it shows a button that opens the right Settings
-pane instead of failing silently.
+## Build from source
 
-Build and package it into `AudioCap.app` + a `.dmg`:
+For developers who want to build it themselves:
 
 ```sh
+# One-time: install the MP3 encoder libraries (statically linked in; no runtime dep)
+brew install lame mpg123
+
+# The command-line tool → .build/release/audiocap
+./build.sh
+
+# The app + a shareable .dmg → dist/AudioCap.app and dist/AudioCap.dmg
 ./package_app.sh
 ```
 
-That produces:
+Requires the Xcode command-line tools (`swift`, `codesign`). Both scripts ad-hoc
+code-sign the output for local use. A new release of the app is published
+automatically by GitHub Actions whenever a `v*` tag is pushed.
 
-```
-dist/AudioCap.app     # the app
-dist/AudioCap.dmg     # drag-to-install disk image (send this)
-```
+Under the hood it uses the native **Core Audio process-tap** API (macOS 14.2+):
+a system/per-app tap feeds a private aggregate device, whose audio is converted
+with `AVAudioConverter` and written out as WAV/CAF/M4A (native) or MP3 (via a
+statically-linked LAME). Everything is torn down cleanly on stop, so nothing is
+left behind in Audio MIDI Setup.
 
-It ad-hoc code-signs the app with a stable identifier so the permission grant
-sticks. The app icon is generated by `scripts/make_icon.sh` (regenerated
-automatically if missing).
+---
 
-> To just run the GUI during development: `swift run AudioCapApp` — but like the
-> CLI, the permission grant is more reliable from the packaged, signed app.
+## Privacy
 
-## Sending it to a friend
-
-`package_app.sh` gives you `dist/AudioCap.dmg`. Send that (AirDrop, upload, etc.).
-
-Because the app is **ad-hoc signed, not notarized by Apple**, your friend has to
-get past Gatekeeper once on first launch. **The steps differ by macOS version** —
-Apple removed the old right-click → Open bypass in macOS 15:
-
-1. Open the `.dmg`, drag **AudioCap** to **Applications**.
-2. Clear Gatekeeper (pick one):
-   - **macOS 15 (Sequoia) / macOS 26:** double-click AudioCap, click **Done** on
-     the "could not verify" dialog, then open **System Settings → Privacy &
-     Security**, scroll to the **Security** section, and click **Open Anyway**
-     next to AudioCap → authenticate → **Open Anyway**. (Right-click → Open does
-     **not** work on these versions.)
-   - **macOS 14:** **right-click** AudioCap → **Open** → **Open** again.
-   - **Either version, surefire one-liner:** run once in Terminal, then open the
-     app normally: `xattr -dr com.apple.quarantine /Applications/AudioCap.app`
-3. On the first **Record**, macOS asks for **system audio recording** permission
-   — approve it. If they miss the prompt, the app's "Open Privacy Settings"
-   button takes them straight there.
-
-That's the free path. If you later want your friend (or anyone) to just
-double-click with **zero warnings**, you need an **Apple Developer account
-($99/yr)** to sign with a Developer ID and **notarize** the app. The build is
-otherwise the same — ping me and I'll wire up the notarization step.
-
-## How it works
-
-```
-CATapDescription
-   → AudioHardwareCreateProcessTap                (the tap)
-   → AudioHardwareCreateAggregateDevice           (private aggregate wrapping it)
-   → AudioDeviceCreateIOProcIDWithBlock + Start   (pull audio)
-   → AVAudioConverter → AVAudioFile / libmp3lame  (convert + write)
-```
-
-Teardown runs in reverse (`AudioDeviceStop` → `DestroyIOProcID` → close file →
-`DestroyAggregateDevice` → `DestroyProcessTap`), including on Ctrl-C, so nothing
-is left behind in Audio MIDI Setup. The aggregate device is created private
-(`kAudioAggregateDeviceIsPrivateKey`), so it never appears there anyway.
-
-## Files
-
-- `Sources/AudioCapKit/` — the shared capture engine (used by both CLI and GUI):
-  - `CaptureEngine.swift` — the Core Audio object graph + metering hooks.
-  - `AudioFileWriter.swift` — conversion + WAV/CAF/M4A/MP3 writing.
-  - `AudioProcesses.swift` — `--list-apps` / source resolution.
-  - `CoreAudioSupport.swift` — AudioObject property helpers.
-  - `Errors.swift` — error types.
-- `Sources/audiocap/main.swift` — CLI (swift-argument-parser), SIGINT handling.
-- `Sources/AudioCapApp/` — the SwiftUI GUI (`AudioCapApp`, `ContentView`, `RecorderModel`).
-- `Sources/CMp3Lame/` — tiny C shim over libmp3lame.
-- `Info.plist` — embedded into the **CLI** binary (`NSAudioCaptureUsageDescription`).
-  The GUI's copy lives in `AudioCap.app/Contents/Info.plist` (written by `package_app.sh`).
-- `build.sh` — build + ad-hoc sign the **CLI**.
-- `package_app.sh` — build, bundle, sign, and DMG the **GUI app**.
-- `scripts/` — app-icon generator.
-
-## Notes / deviations from the original spec
-
-- **`--list-apps` filters on `kAudioProcessPropertyIsRunningOutput`**, not
-  `...IsRunningInput`. "Running input" flags processes *recording* (mic); we want
-  what's *playing*, which is running **output**.
-- **`CATapDescription(stereoMixdownOfProcesses:)` takes `[AudioObjectID]`**
-  (HAL process object ids), not Unix PIDs — so `--app` resolves a name/bundle-id
-  to the HAL process object, not to a raw PID.
-- **MP3 needed LAME.** Core Audio can't encode MP3; see the note above.
+AudioCap records only when you tell it to, writes only to the file you choose, and
+sends nothing anywhere. It has no network code at all.

@@ -177,12 +177,12 @@
     </section>
 
     <section>
-      <h2>Installing</h2>
+      <h2>Installing &amp; opening it</h2>
       <div class="steps">
         <div class="step"><p>Download the <strong>.dmg</strong> above, open it, and drag <strong>AudioCap</strong> into <strong>Applications</strong>.</p></div>
         <div class="step">
           <div>
-            <p>Open it, and get past Gatekeeper once (it's not notarized by Apple, so macOS asks first):</p>
+            <p><strong>Opening it the first time.</strong> macOS shows a "could not verify AudioCap is free of malware" warning because the app isn't notarized by Apple. That's expected — here's how to open it anyway (just this once):</p>
             <p class="sub"><strong>macOS&nbsp;15 (Sequoia) &amp; macOS&nbsp;26:</strong> double-click it, click <strong>Done</strong> on the warning, then go to <strong>System&nbsp;Settings → Privacy&nbsp;&amp;&nbsp;Security</strong>, scroll to <strong>Security</strong>, and click <strong>Open Anyway</strong> next to "AudioCap" → authenticate → <strong>Open Anyway</strong>.</p>
             <p class="sub"><strong>macOS&nbsp;14:</strong> <strong>right-click</strong> AudioCap → <strong>Open</strong> → <strong>Open</strong>.</p>
             <p class="sub"><strong>Either version, one-shot:</strong> run <code>xattr -dr com.apple.quarantine /Applications/AudioCap.app</code> in Terminal, then just open it.</p>
