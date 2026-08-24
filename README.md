@@ -116,11 +116,19 @@ Requires the Xcode command-line tools (`swift`, `codesign`). Both scripts ad-hoc
 code-sign the output for local use. A new release of the app is published
 automatically by GitHub Actions whenever a `v*` tag is pushed.
 
-Under the hood it uses the native **Core Audio process-tap** API (macOS 14.2+):
-a system/per-app tap feeds a private aggregate device, whose audio is converted
-with `AVAudioConverter` and written out as WAV/CAF/M4A (native) or MP3 (via a
-statically-linked LAME). Everything is torn down cleanly on stop, so nothing is
-left behind in Audio MIDI Setup.
+It uses the native **Core Audio process-tap** API (macOS 14.2+): a system/per-app
+tap feeds a private aggregate device, whose audio is converted with
+`AVAudioConverter` and written out as WAV/CAF/M4A (native) or MP3 (via a
+statically-linked LAME).
+
+### Developer documentation
+
+- **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** — the capture pipeline, format
+  conversion, teardown, and Core Audio specifics.
+- **[docs/BUILDING.md](docs/BUILDING.md)** — targets, dependencies, build/run,
+  and permissions while developing.
+- **[docs/DISTRIBUTION.md](docs/DISTRIBUTION.md)** — signing, Gatekeeper, the DMG,
+  the CI release workflow, and the path to notarization.
 
 ---
 
