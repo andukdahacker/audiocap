@@ -1,0 +1,7 @@
+.build/
+dist/
+*.wav
+*.caf
+*.m4a
+*.mp3
+.DS_Store

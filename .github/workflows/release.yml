@@ -1,0 +1,49 @@
+name: Build & Release DMG
+
+on:
+  push:
+    tags:
+      - 'v*'          # e.g. git tag v1.0.0 && git push --tags
+  workflow_dispatch:   # allow manual runs from the Actions tab
+
+permissions:
+  contents: write      # needed to create the Release and upload the .dmg
+
+jobs:
+  build:
+    runs-on: macos-15  # Apple Silicon runner with a recent macOS SDK (14.2+ APIs)
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install build-time audio deps (LAME + mpg123)
+        run: brew install lame mpg123
+
+      - name: Show toolchain
+        run: swift --version && sw_vers
+
+      - name: Build, sign, and package AudioCap.app + .dmg
+        run: ./package_app.sh
+
+      - name: Upload DMG as a workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AudioCap-dmg
+          path: dist/AudioCap.dmg
+
+      - name: Publish GitHub Release with the DMG
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/AudioCap.dmg
+          name: AudioCap ${{ github.ref_name }}
+          body: |
+            **AudioCap ${{ github.ref_name }}** — record the audio your Mac is playing.
+
+            ### Install
+            1. Download `AudioCap.dmg` below, open it, drag **AudioCap** to **Applications**.
+            2. **Right-click** AudioCap → **Open** → **Open** (one-time Gatekeeper step; the
+               app is signed for local use but not notarized).
+            3. On first **Record**, allow the system-audio-recording permission.
+
+            Requires macOS 14.2 or later. Free.

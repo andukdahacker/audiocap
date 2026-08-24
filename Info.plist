@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleIdentifier</key>
+    <string>com.local.audiocap</string>
+    <key>CFBundleName</key>
+    <string>audiocap</string>
+    <key>NSAudioCaptureUsageDescription</key>
+    <string>audiocap records the audio your Mac is playing so it can be saved to a file. Nothing is transmitted anywhere; audio is written only to the output file you specify.</string>
+</dict>
+</plist>

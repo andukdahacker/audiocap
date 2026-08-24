@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AudioCap — record your Mac's audio</title>
+<meta name="description" content="A tiny macOS app that records the audio your Mac is playing — no virtual audio driver, no BlackHole. Native Core Audio.">
+<link rel="icon" type="image/png" href="favicon.png">
+<style>
+  :root {
+    --bg: #f7f8fb;
+    --bg-card: #ffffff;
+    --text: #1c1d22;
+    --text-dim: #5c6070;
+    --border: #e6e8ee;
+    --accent: #4f46e5;
+    --accent-2: #1a97f0;
+    --shadow: 0 10px 40px rgba(30, 40, 90, 0.10);
+    --code-bg: #f0f1f6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0e0f14;
+      --bg-card: #16181f;
+      --text: #e9eaf0;
+      --text-dim: #9a9fb2;
+      --border: #262935;
+      --accent: #7c74ff;
+      --accent-2: #38a9ff;
+      --shadow: 0 12px 44px rgba(0, 0, 0, 0.5);
+      --code-bg: #1d2029;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 24px; }
+
+  /* Hero */
+  .hero {
+    text-align: center;
+    padding: 80px 24px 56px;
+    background:
+      radial-gradient(1200px 400px at 50% -10%, rgba(79,70,229,0.14), transparent 60%);
+  }
+  .hero img.appicon {
+    width: 128px; height: 128px;
+    border-radius: 28px;
+    box-shadow: var(--shadow);
+    margin-bottom: 24px;
+  }
+  .hero h1 { font-size: 44px; letter-spacing: -0.02em; margin-bottom: 10px; }
+  .hero .tagline { font-size: 20px; color: var(--text-dim); max-width: 560px; margin: 0 auto 32px; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #fff; font-size: 18px; font-weight: 600;
+    padding: 15px 30px; border-radius: 14px;
+    box-shadow: 0 8px 24px rgba(79,70,229,0.35);
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+  }
+  .btn:hover { transform: translateY(-2px); text-decoration: none; box-shadow: 0 12px 30px rgba(79,70,229,0.45); }
+  .btn svg { width: 22px; height: 22px; fill: currentColor; }
+  .req { margin-top: 14px; font-size: 14px; color: var(--text-dim); }
+
+  /* Screenshot */
+  .shot { text-align: center; padding: 8px 24px 40px; }
+  .shot img {
+    max-width: 100%; width: 470px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+
+  /* Sections */
+  section { padding: 40px 0; }
+  h2 { font-size: 26px; letter-spacing: -0.01em; margin-bottom: 22px; text-align: center; }
+
+  .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+  .card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 20px;
+  }
+  .card h3 { font-size: 16px; margin-bottom: 6px; }
+  .card p { font-size: 14px; color: var(--text-dim); }
+  .card .emoji { font-size: 22px; display: block; margin-bottom: 10px; }
+
+  /* Install steps */
+  .steps { counter-reset: step; max-width: 640px; margin: 0 auto; }
+  .step {
+    display: flex; gap: 16px; align-items: flex-start;
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 16px 18px; margin-bottom: 12px;
+  }
+  .step::before {
+    counter-increment: step; content: counter(step);
+    flex: 0 0 30px; height: 30px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #fff; font-weight: 700; font-size: 15px;
+    display: grid; place-items: center;
+  }
+  .step p { font-size: 15px; }
+  .step .sub { font-size: 13px; color: var(--text-dim); }
+  code {
+    font-family: "SF Mono", ui-monospace, Menlo, monospace;
+    background: var(--code-bg); padding: 2px 6px; border-radius: 5px; font-size: 0.9em;
+    word-break: break-all;
+  }
+
+  .note {
+    max-width: 640px; margin: 20px auto 0;
+    background: color-mix(in srgb, var(--accent) 8%, transparent);
+    border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+    border-radius: 12px; padding: 16px 18px; font-size: 14px; color: var(--text-dim);
+  }
+  .note strong { color: var(--text); }
+
+  footer {
+    text-align: center; padding: 40px 24px 60px;
+    color: var(--text-dim); font-size: 14px;
+    border-top: 1px solid var(--border); margin-top: 20px;
+  }
+</style>
+</head>
+<body>
+
+  <div class="hero">
+    <img class="appicon" src="icon.png" alt="AudioCap icon">
+    <h1>AudioCap</h1>
+    <p class="tagline">Record the audio your Mac is playing — straight to a file. No BlackHole, no virtual audio driver.</p>
+    <a class="btn" href="https://github.com/andukdahacker/audiocap/releases/latest/download/AudioCap.dmg">
+      <svg viewBox="0 0 24 24"><path d="M12 3v10.6l3.3-3.3 1.4 1.4L12 17.4l-4.7-5.7 1.4-1.4L12 13.6V3h0zM5 19h14v2H5z"/></svg>
+      Download for macOS
+    </a>
+    <p class="req">Requires macOS 14.2 or later · Apple Silicon &amp; Intel · Free</p>
+  </div>
+
+  <div class="shot">
+    <img src="screenshot.png" alt="AudioCap app window">
+  </div>
+
+  <div class="wrap">
+
+    <section>
+      <h2>What it does</h2>
+      <div class="features">
+        <div class="card">
+          <span class="emoji">🎧</span>
+          <h3>System or per-app</h3>
+          <p>Capture everything your Mac plays, or just one app's audio.</p>
+        </div>
+        <div class="card">
+          <span class="emoji">🔊</span>
+          <h3>Playback stays on</h3>
+          <p>Uses native Core Audio taps — you still hear your audio normally while recording.</p>
+        </div>
+        <div class="card">
+          <span class="emoji">💾</span>
+          <h3>WAV · CAF · M4A · MP3</h3>
+          <p>48&nbsp;kHz stereo. Pick the format you want, MP3 bitrate included.</p>
+        </div>
+        <div class="card">
+          <span class="emoji">🪶</span>
+          <h3>No dependencies</h3>
+          <p>One self-contained app. No drivers to install, nothing running in the background.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Installing</h2>
+      <div class="steps">
+        <div class="step"><p>Download the <strong>.dmg</strong> above, open it, and drag <strong>AudioCap</strong> into <strong>Applications</strong>.</p></div>
+        <div class="step">
+          <div>
+            <p><strong>Right-click</strong> AudioCap in Applications → <strong>Open</strong> → <strong>Open</strong> again.</p>
+            <p class="sub">This one-time step is needed because the app isn't notarized by Apple. Double-clicking the first time will refuse — right-click → Open is the override.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div>
+            <p>Hit <strong>Record</strong>. On the first run, macOS asks for <strong>system audio recording</strong> permission — allow it.</p>
+            <p class="sub">If you miss the prompt, the app has an "Open Privacy Settings" button that takes you straight there.</p>
+          </div>
+        </div>
+      </div>
+      <div class="note">
+        <strong>Why the right-click step?</strong> AudioCap is signed for local use but not
+        notarized through Apple's paid program, so macOS Gatekeeper flags it on first
+        launch. It's the same app either way — right-click → Open just tells macOS you
+        trust it. If Gatekeeper is stubborn, run once in Terminal:
+        <br><code>xattr -dr com.apple.quarantine /Applications/AudioCap.app</code>
+      </div>
+    </section>
+
+    <section>
+      <h2>Prefer the command line?</h2>
+      <div class="note" style="text-align:center;">
+        There's also a <code>audiocap</code> CLI —
+        <code>audiocap --output out.wav --app "Google Chrome"</code>.
+        See the <a href="https://github.com/andukdahacker/audiocap">GitHub repo</a> for build &amp; usage.
+      </div>
+    </section>
+
+  </div>
+
+  <footer>
+    Built with native Core Audio process taps ·
+    <a href="https://github.com/andukdahacker/audiocap">Source on GitHub</a>
+  </footer>
+
+</body>
+</html>
